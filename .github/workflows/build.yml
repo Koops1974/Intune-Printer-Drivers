@@ -82,7 +82,6 @@ jobs:
 
   sync-intune:
     needs: build
-    if: ${{ secrets.INTUNE_APP_ID != '' }}
     runs-on: windows-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -91,7 +90,14 @@ jobs:
 
       - name: Install Intune Win32 app module
         shell: pwsh
-        run: Install-Module MicrosoftIntuneWin32App -Force
+        run: |
+          if (-not $env:INTUNE_APP_ID) {
+            Write-Warning "INTUNE_APP_ID secret is not configured - skipping Intune sync. See docs/SETUP.md."
+            exit 0
+          }
+          Install-Module MicrosoftIntuneWin32App -Force
+        env:
+          INTUNE_APP_ID: ${{ secrets.INTUNE_APP_ID }}
 
       - name: Update Intune app content
         shell: pwsh
@@ -101,6 +107,7 @@ jobs:
           INTUNE_CLIENT_SECRET: ${{ secrets.INTUNE_CLIENT_SECRET }}
           INTUNE_APP_ID: ${{ secrets.INTUNE_APP_ID }}
         run: |
+          if (-not $env:INTUNE_APP_ID) { exit 0 }
           Connect-MSIntuneGraph -TenantID $env:INTUNE_TENANT_ID -ClientID $env:INTUNE_CLIENT_ID -ClientSecret $env:INTUNE_CLIENT_SECRET
           $file = (Get-ChildItem *.intunewin | Select-Object -First 1).FullName
           Update-IntuneWin32AppContent -Win32AppId $env:INTUNE_APP_ID -SourcePath $file -Verbose
