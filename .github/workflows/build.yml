@@ -62,7 +62,7 @@ jobs:
           ./IntuneWinAppUtil.exe -c staging -s staging/Install.ps1 -o out -q
           $pkg = Get-ChildItem out/*.intunewin -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $pkg) { throw "IntuneWinAppUtil did not produce a package" }
-          Rename-Item $pkg.FullName out/SchoolPrintDrivers.intunewin -Force
+          Move-Item $pkg.FullName out/SchoolPrintDrivers.intunewin -Force
 
       - name: Publish package release
         shell: pwsh
