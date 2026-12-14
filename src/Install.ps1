@@ -5,7 +5,11 @@ Start-Transcript -Path (Join-Path $logDir 'install.log') -Force
 try {
     $exportsDir = Join-Path $PSScriptRoot 'Package\exports'
     $version    = (Get-Content (Join-Path $PSScriptRoot 'Package\version.txt') -ErrorAction Stop).Trim()
-    $brm        = Join-Path $env:SystemRoot 'System32\printbrm.exe'
+    $brm = @(
+        (Join-Path $env:SystemRoot 'System32\spool\tools\PrintBrm.exe'),
+        (Join-Path $env:SystemRoot 'System32\printbrm.exe')
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $brm) { throw "PrintBrm.exe not found on this device" }
 
     $files = @(Get-ChildItem $exportsDir -Filter '*.printerExport')
     if ($files.Count -eq 0) { throw "No .printerExport files found in $exportsDir" }
