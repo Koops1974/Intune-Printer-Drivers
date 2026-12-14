@@ -1,13 +1,10 @@
 name: Sync to Intune
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
 
 jobs:
   sync:
-    if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name == 'package-latest'
     runs-on: windows-latest
     steps:
       - name: Download latest package

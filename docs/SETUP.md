@@ -63,7 +63,7 @@ Repo **Settings → Secrets and variables → Actions**, add:
 
 1. School buys new copiers → IT installs the universal driver on any PC.
 2. `printbrm -e -f newschool.printerExport` → upload on the website.
-3. Actions rebuilds the package (now including your export) and **overwrites the Intune app content automatically** (sync-intune workflow).
+3. Actions rebuilds the package (now including your export) and **overwrites the Intune app content automatically** (sync-intune job). A standalone **Sync to Intune** workflow also exists for manual re-syncs.
 4. Intune re-detects (version changed) and re-applies to all assigned devices.
 
 ## Token scope for website uploads

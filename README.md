@@ -13,7 +13,7 @@ A self-updating Universal Windows Printer Driver package for schools, deployed w
                                                  ALL exports bundled into one
                                                  .intunewin package + detection script
                                                     │
-                                                    ▼  sync-intune.yml (Graph API)
+                                                    ▼  sync-intune job (Graph API)
                                                  Win32 app content updated  ──────▶  pushed to
                                                  (same app, new version)              all devices
 ```
