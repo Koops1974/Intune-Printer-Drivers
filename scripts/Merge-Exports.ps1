@@ -26,3 +26,4 @@ Get-PrinterDriver | Select-Object -ExpandProperty Name | Sort-Object -Unique |
 
 Write-Host ("Merged export created: {0:N1} MB, {1} drivers" -f `
     ((Get-Item $merged).Length / 1MB), (Get-Content 'staging/Package/manifest.txt').Count)
+exit 0

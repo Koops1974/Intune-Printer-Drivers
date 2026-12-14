@@ -36,3 +36,4 @@ jobs:
           $file = (Get-ChildItem *.intunewin | Select-Object -First 1).FullName
           Update-IntuneWin32AppContent -Win32AppId $env:INTUNE_APP_ID -SourcePath $file -Verbose
           Write-Host "Intune app content updated with $([IO.Path]::GetFileName($file))"
+          exit 0

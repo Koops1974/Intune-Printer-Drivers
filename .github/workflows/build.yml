@@ -25,8 +25,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           New-Item -Force -ItemType Directory inbox | Out-Null
-          gh release download inbox --dir inbox --clobber 2>$null
+          gh release download inbox --dir inbox --clobber 2>&1 | Out-Null
           if ($LASTEXITCODE -ne 0) { Write-Host "No inbox assets yet - building from scratch" }
+          exit 0
 
       - name: Merge exports into one printerExport
         shell: pwsh
@@ -58,7 +59,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $version = Get-Content staging/Package/version.txt
-          gh release delete package-latest --yes --cleanup-tag 2>$null
+          gh release delete package-latest --yes --cleanup-tag 2>&1 | Out-Null
           gh release create package-latest out/SchoolPrintDrivers.intunewin staging/Package/drivers.printerExport `
             --title "Driver Package $version" `
             --notes "Built automatically by GitHub Actions (run $env:GITHUB_RUN_NUMBER). Install this .intunewin via Intune."
