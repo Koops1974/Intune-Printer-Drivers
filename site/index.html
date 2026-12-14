@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School Print Driver Package</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🖨️ Universal School Print Driver Package</h1>
+    <p class="subtitle">Windows drivers for common school copiers &amp; printers, packaged for Microsoft Intune.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Latest Intune Package</h2>
+      <div id="release-info">Loading latest build…</div>
+    </section>
+
+    <section class="card">
+      <h2>Drivers Included</h2>
+      <p class="hint">This package contains the universal drivers below. If your school has a device that is missing, install its universal driver on any Windows PC, export it, and upload it below.</p>
+      <table id="driver-table">
+        <thead><tr><th>Brand</th><th>Driver</th><th>Typical devices</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Upload a New Driver Export</h2>
+      <p class="hint">
+        On a Windows PC that already has the new drivers installed, open an <strong>elevated</strong> PowerShell and run:
+      </p>
+      <pre>printbrm -e -f C:\temp\schoolname.printerExport</pre>
+      <p class="hint">Then upload the file here. It is sent straight to GitHub, a new package is built automatically, and (once configured) pushed to Intune.</p>
+
+      <div class="upload-form">
+        <label>GitHub Personal Access Token <span class="small">(classic, scope: <code>repo</code> — used only in your browser, never stored)</span>
+          <input type="password" id="pat" placeholder="ghp_..." autocomplete="off">
+        </label>
+        <label>Export file (.printerExport)
+          <input type="file" id="file" accept=".printerExport">
+        </label>
+        <button id="upload-btn" type="button">Upload &amp; Rebuild Package</button>
+        <div id="status" class="status" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Source: <a id="repo-link" href="#">GitHub repository</a> · Built with GitHub Actions · Deployed with Microsoft Intune</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

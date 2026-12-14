@@ -1,0 +1,93 @@
+:root {
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --ink: #1f2a37;
+  --muted: #6b7280;
+  --accent: #2563eb;
+  --ok: #16a34a;
+  --err: #dc2626;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+header {
+  background: linear-gradient(135deg, #1e3a8a, #2563eb);
+  color: #fff;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+header h1 { margin: 0 0 0.5rem; font-size: 1.9rem; }
+.subtitle { margin: 0; opacity: 0.85; }
+
+main {
+  max-width: 900px;
+  margin: 1.5rem auto 3rem;
+  padding: 0 1rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.card h2 { margin-top: 0; font-size: 1.25rem; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+th, td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid #e5e7eb; }
+th { background: #f1f5f9; }
+
+.hint { color: var(--muted); font-size: 0.92rem; }
+
+pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.9rem;
+}
+
+.upload-form { display: grid; gap: 1rem; margin-top: 0.5rem; }
+label { font-weight: 600; display: grid; gap: 0.35rem; }
+.small { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+
+input[type="password"], input[type="file"] {
+  padding: 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+}
+
+button {
+  justify-self: start;
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.7rem 1.4rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { background: #1d4ed8; }
+button:disabled { background: #93c5fd; cursor: wait; }
+
+.status { padding: 0.8rem 1rem; border-radius: 8px; font-size: 0.95rem; }
+.status.ok { background: #f0fdf4; color: var(--ok); }
+.status.err { background: #fef2f2; color: var(--err); }
+
+footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding-bottom: 2rem; }
+footer a { color: var(--accent); }

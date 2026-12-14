@@ -1,0 +1,38 @@
+name: Sync to Intune
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name == 'package-latest'
+    runs-on: windows-latest
+    steps:
+      - name: Download latest package
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release download package-latest --pattern *.intunewin
+
+      - name: Install Intune Win32 app module
+        shell: pwsh
+        run: Install-Module MicrosoftIntuneWin32App -Force
+
+      - name: Update Intune app content
+        shell: pwsh
+        env:
+          INTUNE_TENANT_ID: ${{ secrets.INTUNE_TENANT_ID }}
+          INTUNE_CLIENT_ID: ${{ secrets.INTUNE_CLIENT_ID }}
+          INTUNE_CLIENT_SECRET: ${{ secrets.INTUNE_CLIENT_SECRET }}
+          INTUNE_APP_ID: ${{ secrets.INTUNE_APP_ID }}
+        run: |
+          if (-not $env:INTUNE_APP_ID) {
+            Write-Warning "INTUNE_APP_ID secret is not configured - skipping Intune sync. See docs/SETUP.md."
+            exit 0
+          }
+          Connect-MSIntuneGraph -TenantID $env:INTUNE_TENANT_ID -ClientID $env:INTUNE_CLIENT_ID -ClientSecret $env:INTUNE_CLIENT_SECRET
+          $file = (Get-ChildItem *.intunewin | Select-Object -First 1).FullName
+          Update-IntuneWin32AppContent -Win32AppId $env:INTUNE_APP_ID -SourcePath $file -Verbose
+          Write-Host "Intune app content updated with $([IO.Path]::GetFileName($file))"

@@ -1,0 +1,64 @@
+name: Build Intune Package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'catalog/**'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download export inbox
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -Force -ItemType Directory inbox | Out-Null
+          gh release download inbox --dir inbox --clobber 2>$null
+          if ($LASTEXITCODE -ne 0) { Write-Host "No inbox assets yet - building from scratch" }
+
+      - name: Merge exports into one printerExport
+        shell: pwsh
+        run: ./scripts/Merge-Exports.ps1
+
+      - name: Stage package and stamp version
+        shell: pwsh
+        run: |
+          $version = "{0}-{1}" -f $env:GITHUB_RUN_NUMBER, $env:GITHUB_SHA.Substring(0, 7)
+          Copy-Item src/* staging/ -Recurse -Force
+          Set-Content staging/Package/version.txt $version
+          (Get-Content staging/Detect.ps1) -replace '__VERSION__', $version | Set-Content staging/Detect.ps1
+          Write-Host "Package version: $version"
+
+      - name: Download IntuneWinAppUtil
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri 'https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool/raw/master/IntuneWinAppUtil.exe' -OutFile IntuneWinAppUtil.exe
+
+      - name: Build .intunewin
+        shell: pwsh
+        run: |
+          ./IntuneWinAppUtil.exe -c staging -s staging/Install.ps1 -n SchoolPrintDrivers -o out -q
+          if (-not (Test-Path out/SchoolPrintDrivers.intunewin)) { throw "IntuneWinAppUtil did not produce a package" }
+
+      - name: Publish package release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = Get-Content staging/Package/version.txt
+          gh release delete package-latest --yes --cleanup-tag 2>$null
+          gh release create package-latest out/SchoolPrintDrivers.intunewin staging/Package/drivers.printerExport `
+            --title "Driver Package $version" `
+            --notes "Built automatically by GitHub Actions (run $env:GITHUB_RUN_NUMBER). Install this .intunewin via Intune."

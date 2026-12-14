@@ -1,0 +1,18 @@
+{
+  "packageName": "Universal School Print Driver Package",
+  "description": "Merged Windows printer driver package deployed via Microsoft Intune. Edit this file when the base export gains or loses driver brands - the website lists whatever is here.",
+  "drivers": [
+    { "brand": "HP", "driver": "HP Universal Printing PCL-6 (V4)", "notes": "Covers most HP / Compaq laser devices" },
+    { "brand": "Canon", "driver": "Canon Generic Plus UFR II", "notes": "imageRUNNER copiers" },
+    { "brand": "Xerox", "driver": "Xerox Universal Print Driver (PCL6)", "notes": "AltaLink / WorkCentre devices" },
+    { "brand": "Ricoh", "driver": "Ricoh PCL6 Class Driver", "notes": "IM C series copiers" },
+    { "brand": "Kyocera", "driver": "KYOCERA Universal Print Driver (PCL6)", "notes": "TASKalfa devices" },
+    { "brand": "Konica Minolta", "driver": "Konica Minolta Universal Print Driver", "notes": "bizhub devices" },
+    { "brand": "Toshiba", "driver": "Toshiba Universal Print Driver (PCL6)", "notes": "e-STUDIO devices" },
+    { "brand": "Sharp", "driver": "Sharp PCL6 Universal Driver", "notes": "NETseries copiers" },
+    { "brand": "Lexmark", "driver": "Lexmark Universal Print Driver", "notes": "C / M / MX series" },
+    { "brand": "Epson", "driver": "Epson Universal Print Driver", "notes": "WorkForce Pro" },
+    { "brand": "Brother", "driver": "Brother Universal Print Driver", "notes": "HL / MFC / ATL" },
+    { "brand": "Microsoft", "driver": "Microsoft IPP Class Driver", "notes": "In-box - no vendor driver needed for IPP network printers" }
+  ]
+}
