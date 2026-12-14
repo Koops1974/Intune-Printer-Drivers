@@ -70,8 +70,15 @@ async function upload() {
   if (!pat || !file) return setStatus("Enter a token and choose a .printerExport file.", false);
   if (!file.name.toLowerCase().endsWith(".printerexport"))
     return setStatus("File must be a .printerExport created by PrintBrm.", false);
-  if (file.size > 95 * 1024 * 1024)
-    return setStatus("File exceeds the 100 MB browser limit - upload via CLI: gh release upload inbox " + file.name, false);
+  if (file.size > 95 * 1024 * 1024) {
+    const el = $("status");
+    el.hidden = false;
+    el.className = "status err";
+    el.innerHTML = `File is ${(file.size / 1024 / 1024).toFixed(0)} MB — over the 100 MB browser limit. ` +
+      `Attach it on the <a href="https://github.com/${OWNER}/${REPO}/releases/edit/inbox" target="_blank">inbox release page</a> ` +
+      `(drag &amp; drop up to 2 GB), then press the <strong>Rebuild</strong> button below.`;
+    return;
+  }
 
   $("upload-btn").disabled = true;
   const headers = {
@@ -117,7 +124,36 @@ async function upload() {
   }
 }
 
+async function rebuild() {
+  const pat = $("pat").value.trim();
+  if (!pat) return setStatus("Enter a token first.", false);
+  $("rebuild-btn").disabled = true;
+  try {
+    setStatus("Checking token access…");
+    const headers = {
+      Authorization: `Bearer ${pat}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "Content-Type": "application/json",
+    };
+    await gh(API, { headers });
+    setStatus("Triggering package rebuild…");
+    await gh(`${API}/actions/workflows/build.yml/dispatches`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ ref: "main" }),
+    });
+    setStatus("✅ Rebuild started — the new package appears under 'Latest Intune Package' in a few minutes.");
+    loadRelease();
+  } catch (e) {
+    setStatus("❌ " + e.message, false);
+  } finally {
+    $("rebuild-btn").disabled = false;
+  }
+}
+
 $("upload-btn").addEventListener("click", upload);
+$("rebuild-btn").addEventListener("click", rebuild);
 $("repo-link").href = `https://github.com/${OWNER}/${REPO}`;
 loadCatalog();
 loadRelease();

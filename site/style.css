@@ -86,6 +86,8 @@ button {
 }
 button:hover { background: #1d4ed8; }
 button:disabled { background: #93c5fd; cursor: wait; }
+button.secondary { background: #fff; color: var(--accent); border: 2px solid var(--accent); }
+button.secondary:hover { background: #eff6ff; }
 
 .status { padding: 0.8rem 1rem; border-radius: 8px; font-size: 0.95rem; }
 .status.ok { background: #f0fdf4; color: var(--ok); }
