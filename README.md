@@ -44,7 +44,7 @@ Published via GitHub Actions Pages at `https://koops1974.github.io/Intune-Printe
 ## Notes & caveats
 
 - Keep vendor driver binaries out of this repo — only `.printerExport` files (which reference installed drivers) are stored, as release assets.
-- Export from a PC that has the **drivers installed but no printers configured** where possible — a printerExport also captures printer connections/ports, which would be recreated on every managed device.
+- `printbrm` exports printers + ports + drivers as one unit — run `scripts/Prepare-ReferencePC.ps1` on the reference PC first to strip existing printers and custom ports, so the export is effectively drivers-only.
 - GitHub release assets have a 2 GB per-file limit; a universal-driver export typically lands in the tens of MBs.
 - Always test a rebuilt package on a few devices before broad Intune assignment.
 - Redistribution of vendor drivers is generally permitted for deployment purposes; check each vendor's license.

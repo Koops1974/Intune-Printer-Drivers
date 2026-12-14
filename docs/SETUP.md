@@ -11,10 +11,13 @@ On a reference Windows 10/11 PC (admin):
 1. Download and install the **universal drivers** for every brand the schools use:
    HP Universal Print Driver, Canon Generic Plus UFR II, Xerox Universal, Ricoh PCL6, Kyocera Universal, Konica Minolta Universal, Toshiba Universal, Sharp PCL6, Lexmark Universal, Brother, Epson.
    **Do not add any printers** — only the drivers should be present (printer connections would be recreated on every device).
-2. Export everything:
+2. Export **drivers only** — `printbrm` always captures printers, ports and drivers together, so strip the
+   printers/ports off the reference PC first with the helper script (elevated PowerShell):
    ```powershell
-   printbrm -e -f C:\temp\base.printerExport
+   iex (irm https://raw.githubusercontent.com/Koops1974/Intune-Printer-Drivers/main/scripts/Prepare-ReferencePC.ps1)
    ```
+   It removes all printer connections and non-standard ports, exports to `Desktop\school-drivers.printerExport`,
+   and lists the remaining drivers. The standard in-box ports still referenced by the export are no-ops on import.
 3. Upload it via the website, or:
    ```powershell
    gh release create inbox C:\temp\base.printerExport --title "Driver Export Inbox" --notes "Exports uploaded from schools land here"

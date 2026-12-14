@@ -30,9 +30,10 @@
     <section class="card">
       <h2>Upload a New Driver Export</h2>
       <p class="hint">
-        On a Windows PC that already has the new drivers installed, open an <strong>elevated</strong> PowerShell and run:
+        On a Windows PC that already has the new drivers installed, open an <strong>elevated</strong> PowerShell and run
+        (this removes existing printers/ports first so only <em>drivers</em> end up in the export, saved to your Desktop):
       </p>
-      <pre>printbrm -e -f C:\temp\schoolname.printerExport</pre>
+      <pre>iex (irm https://raw.githubusercontent.com/Koops1974/Intune-Printer-Drivers/main/scripts/Prepare-ReferencePC.ps1)</pre>
       <p class="hint">Then upload the file here. It is sent straight to GitHub, a new package is built automatically, and (once configured) pushed to Intune.</p>
 
       <div class="upload-form">
