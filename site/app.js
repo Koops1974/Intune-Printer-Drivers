@@ -28,16 +28,14 @@ async function loadRelease() {
   const el = $("release-info");
   try {
     const rel = await (await fetch(`${API}/releases/tags/package-latest`)).json();
-    if (!rel.assets) throw new Error(rel.message || "no release");
-    const intunewin = rel.assets.find((a) => a.name.endsWith(".intunewin"));
-    const exportFile = rel.assets.find((a) => a.name.endsWith(".printerExport"));
+    if (!rel.assets || !rel.assets.length) throw new Error(rel.message || "no release");
     const mb = (n) => (n / 1024 / 1024).toFixed(1) + " MB";
+    const items = rel.assets
+      .map((a) => `<li><a href="${a.browser_download_url}" download>⬇ ${a.name}</a> (${mb(a.size)})${a.name.endsWith(".intunewin") ? " — upload this to Intune" : ""}</li>`)
+      .join("");
     el.innerHTML = `
       <p><strong>${rel.name}</strong> — built ${new Date(rel.published_at).toLocaleDateString()}</p>
-      <ul>
-        <li><a href="${intunewin.browser_download_url}" download>⬇ SchoolPrintDrivers.intunewin</a> (${mb(intunewin.size)}) — upload this to Intune</li>
-        <li><a href="${exportFile.browser_download_url}" download>⬇ drivers.printerExport</a> (${mb(exportFile.size)}) — current merged driver set</li>
-      </ul>`;
+      <ul>${items}</ul>`;
   } catch {
     el.innerHTML = `<p class="hint">No package built yet. The first build runs after you upload a driver export or enable the workflow.</p>`;
   }

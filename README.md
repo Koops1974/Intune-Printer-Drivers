@@ -9,11 +9,8 @@ A self-updating Universal Windows Printer Driver package for schools, deployed w
  ─────────────────────────────────────         ──────────────────────────      ────────────────
  printbrm -e -f school.printerExport  ──upload──▶  "inbox" release asset
                                                     │
-                                                    ▼  build.yml (Windows runner)
-                                                 Merge-Exports.ps1 imports ALL exports
-                                                 and exports ONE merged drivers.printerExport
-                                                    │
-                                                    ▼
+                                                    ▼  build.yml
+                                                 ALL exports bundled into one
                                                  .intunewin package + detection script
                                                     │
                                                     ▼  sync-intune.yml (Graph API)
@@ -21,10 +18,11 @@ A self-updating Universal Windows Printer Driver package for schools, deployed w
                                                  (same app, new version)              all devices
 ```
 
+On each device, `Install.ps1` imports every bundled export with `PrintBrm` — that is how "add a new copier without losing the others" works, with no fragile export-merging step.
+
 - **`catalog/drivers.json`** — the driver list shown on the website.
-- **`src/Install.ps1`** — imports the merged export with `PrintBrm` and writes a version marker.
+- **`src/Install.ps1`** — imports all bundled exports and writes a version marker.
 - **`src/Detect.ps1`** — Intune detection method (version-stamped, so a rebuild forces a re-apply).
-- **`scripts/Merge-Exports.ps1`** — the merge engine: imports every uploaded export on a clean runner and re-exports one combined `drivers.printerExport`. This is how "add a new copier without losing the others" works.
 - **`site/`** — GitHub Pages frontend: lists drivers, downloads the current `.intunewin`, and accepts new uploads.
 
 ## Quick start
@@ -46,6 +44,7 @@ Published via GitHub Actions Pages at `https://koops1974.github.io/Intune-Printe
 ## Notes & caveats
 
 - Keep vendor driver binaries out of this repo — only `.printerExport` files (which reference installed drivers) are stored, as release assets.
-- GitHub release assets have a 2 GB per-file limit; a merged export of ~12 universal drivers typically lands in the tens of MBs.
+- Export from a PC that has the **drivers installed but no printers configured** where possible — a printerExport also captures printer connections/ports, which would be recreated on every managed device.
+- GitHub release assets have a 2 GB per-file limit; a universal-driver export typically lands in the tens of MBs.
 - Always test a rebuilt package on a few devices before broad Intune assignment.
 - Redistribution of vendor drivers is generally permitted for deployment purposes; check each vendor's license.

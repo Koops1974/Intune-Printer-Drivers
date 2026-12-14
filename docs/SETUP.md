@@ -10,6 +10,7 @@ On a reference Windows 10/11 PC (admin):
 
 1. Download and install the **universal drivers** for every brand the schools use:
    HP Universal Print Driver, Canon Generic Plus UFR II, Xerox Universal, Ricoh PCL6, Kyocera Universal, Konica Minolta Universal, Toshiba Universal, Sharp PCL6, Lexmark Universal, Brother, Epson.
+   **Do not add any printers** — only the drivers should be present (printer connections would be recreated on every device).
 2. Export everything:
    ```powershell
    printbrm -e -f C:\temp\base.printerExport
@@ -18,13 +19,13 @@ On a reference Windows 10/11 PC (admin):
    ```powershell
    gh release create inbox C:\temp\base.printerExport --title "Driver Export Inbox" --notes "Exports uploaded from schools land here"
    ```
+   (The `inbox` release already exists in this repo — just add the asset.)
 
 ## 3. Run the first build
 
-Actions → **Build Intune Package** → Run workflow. It downloads all `inbox` assets, merges them, and publishes a `package-latest` release containing:
+Actions → **Build Intune Package** → Run workflow. It downloads all `inbox` assets and publishes a `package-latest` release containing:
 
-- `SchoolPrintDrivers.intunewin` — for Intune
-- `drivers.printerExport` — the merged driver set (also useful as a standalone backup)
+- `SchoolPrintDrivers.intunewin` — for Intune; bundles every export, and `Install.ps1` imports them one by one on each device
 
 ## 4. Create the Win32 app in Intune (once)
 
@@ -62,7 +63,7 @@ Repo **Settings → Secrets and variables → Actions**, add:
 
 1. School buys new copiers → IT installs the universal driver on any PC.
 2. `printbrm -e -f newschool.printerExport` → upload on the website.
-3. Actions rebuilds the merged package and **overwrites the Intune app content automatically** (sync-intune workflow).
+3. Actions rebuilds the package (now including your export) and **overwrites the Intune app content automatically** (sync-intune workflow).
 4. Intune re-detects (version changed) and re-applies to all assigned devices.
 
 ## Token scope for website uploads

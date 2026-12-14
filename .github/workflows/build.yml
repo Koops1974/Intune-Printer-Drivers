@@ -13,6 +13,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: windows-latest
@@ -29,9 +33,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Write-Host "No inbox assets yet - building from scratch" }
           exit 0
 
-      - name: Merge exports into one printerExport
+      - name: Collect exports into package
         shell: pwsh
-        run: ./scripts/Merge-Exports.ps1
+        run: |
+          New-Item -Force -ItemType Directory staging/Package/exports | Out-Null
+          Copy-Item inbox/*.printerExport staging/Package/exports/ -Force -ErrorAction SilentlyContinue
+          $count = @(Get-ChildItem staging/Package/exports).Count
+          Write-Host "Including $count export(s) in the package"
+          exit 0
 
       - name: Stage package and stamp version
         shell: pwsh
@@ -60,6 +69,6 @@ jobs:
         run: |
           $version = Get-Content staging/Package/version.txt
           gh release delete package-latest --yes --cleanup-tag 2>&1 | Out-Null
-          gh release create package-latest out/SchoolPrintDrivers.intunewin staging/Package/drivers.printerExport `
+          gh release create package-latest out/SchoolPrintDrivers.intunewin `
             --title "Driver Package $version" `
-            --notes "Built automatically by GitHub Actions (run $env:GITHUB_RUN_NUMBER). Install this .intunewin via Intune."
+            --notes "Built automatically by GitHub Actions (run $env:GITHUB_RUN_NUMBER). Upload this .intunewin to Intune - it contains every driver export from the inbox."

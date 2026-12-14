@@ -1,9 +1,5 @@
 $ErrorActionPreference = 'SilentlyContinue'
-$manifest = Join-Path $PSScriptRoot 'Package\manifest.txt'
-if (Test-Path $manifest) {
-    Get-Content $manifest | ForEach-Object {
-        Get-PrinterDriver -Name $_ | Remove-PrinterDriver -Confirm:$false
-    }
-}
+# Drivers are intentionally left installed: they may be in use by configured
+# printers, and removing shared class drivers can break live queues.
 Remove-Item 'HKLM:\SOFTWARE\SchoolPrintDrivers' -Recurse -Force
 exit 0
