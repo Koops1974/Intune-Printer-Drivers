@@ -77,4 +77,4 @@ Repo **Settings → Secrets and variables → Actions**, add:
 
 ## Token scope for website uploads
 
-The browser upload uses a classic PAT with `repo` scope (or fine-grained: Contents:write + Actions:write on this repo). It never leaves the browser; only `api.github.com` receives it. For stricter setups, remove the form and have IT upload release assets directly on GitHub.
+The browser upload uses a classic PAT with `repo` + `workflow` scopes (or fine-grained: Contents:write + Actions:write on this repo). It never leaves the browser; only `api.github.com` / `uploads.github.com` receive it. For stricter setups, remove the form and have IT upload release assets directly on GitHub.

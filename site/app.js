@@ -11,6 +11,20 @@ const setStatus = (msg, ok = true) => {
   el.className = "status " + (ok ? "ok" : "err");
 };
 
+async function gh(url, opts = {}) {
+  const res = await fetch(url, opts);
+  let body = null;
+  try { body = await res.json(); } catch { }
+  if (!res.ok) {
+    const msg = (body && body.message) || res.statusText;
+    if (res.status === 401) throw new Error("Token rejected (401) - use a classic PAT with 'repo' + 'workflow' scopes");
+    if (res.status === 403) throw new Error("Access denied (403) - token lacks permissions or you are rate-limited: " + msg);
+    if (res.status === 404) throw new Error("Not found (404) - check the token can see this repo: " + msg);
+    throw new Error(msg + " (" + res.status + ")");
+  }
+  return body;
+}
+
 async function loadCatalog() {
   try {
     const catalog = await (await fetch(`${RAW}/catalog/drivers.json`)).json();
@@ -46,46 +60,54 @@ async function upload() {
   const file = $("file").files[0];
   if (!pat || !file) return setStatus("Enter a token and choose a .printerExport file.", false);
   if (!file.name.toLowerCase().endsWith(".printerexport"))
-    return setStatus("File must be a .printerExport created by printbrm.", false);
+    return setStatus("File must be a .printerExport created by PrintBrm.", false);
+  if (file.size > 2 * 1024 ** 3)
+    return setStatus("File exceeds the 2 GB GitHub release asset limit.", false);
 
   $("upload-btn").disabled = true;
-  const headers = { Authorization: `Bearer ${pat}` };
+  const headers = {
+    Authorization: `Bearer ${pat}`,
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  const jsonHeaders = { ...headers, "Content-Type": "application/json" };
 
   try {
+    setStatus("Checking token access…");
+    await gh(API, { headers });
+
     setStatus("Uploading export to the inbox release…");
-    let rel = await (await fetch(`${API}/releases/tags/inbox`, { headers })).json();
-    if (!rel.id) {
-      rel = await (
-        await fetch(`${API}/releases`, {
-          method: "POST",
-          headers: { ...headers, "Content-Type": "application/json" },
-          body: JSON.stringify({ tag_name: "inbox", name: "Driver Export Inbox", draft: false }),
-        })
-      ).json();
+    let rel;
+    const existing = await fetch(`${API}/releases/tags/inbox`, { headers });
+    if (existing.ok) {
+      rel = await existing.json();
+    } else {
+      rel = await gh(`${API}/releases`, {
+        method: "POST",
+        headers: jsonHeaders,
+        body: JSON.stringify({ tag_name: "inbox", name: "Driver Export Inbox", draft: false }),
+      });
     }
 
     const old = (rel.assets || []).find((a) => a.name === file.name);
-    if (old) {
-      await fetch(`${API}/releases/assets/${old.id}`, { method: "DELETE", headers });
-    }
+    if (old) await gh(`${API}/releases/assets/${old.id}`, { method: "DELETE", headers });
 
-    const upUrl = rel.upload_url.replace("{name}", encodeURIComponent(file.name))
-      .replace("{label}", "").replace(/\?.*$/, "") + `?name=${encodeURIComponent(file.name)}`;
-    await fetch(upUrl, {
+    const upUrl = rel.upload_url.replace("{?name,label}", `?name=${encodeURIComponent(file.name)}`);
+    const up = await fetch(upUrl, {
       method: "POST",
       headers: { ...headers, "Content-Type": "application/octet-stream" },
       body: file,
     });
+    if (!up.ok) throw new Error(`Asset upload failed (${up.status}): ${(await up.text()).slice(0, 200)}`);
 
     setStatus("Triggering package rebuild…");
-    const run = await fetch(`${API}/actions/workflows/build.yml/dispatches`, {
+    await gh(`${API}/actions/workflows/build.yml/dispatches`, {
       method: "POST",
-      headers: { ...headers, "Content-Type": "application/json" },
+      headers: jsonHeaders,
       body: JSON.stringify({ ref: "main" }),
     });
-    if (!run.ok) throw new Error("Build trigger failed (" + run.status + "). Does the token have Actions:write?");
 
-    setStatus("✅ Uploaded! The package is rebuilding — it appears under 'Latest Intune Package' in a few minutes.");
+    setStatus("✅ Uploaded! Rebuilding now — the new package appears under 'Latest Intune Package' in a few minutes.");
     loadRelease();
   } catch (e) {
     setStatus("❌ " + e.message, false);
