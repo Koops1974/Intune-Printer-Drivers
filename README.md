@@ -7,7 +7,8 @@ A self-updating Universal Windows Printer Driver package for schools, deployed w
 ```
  School IT installs drivers on any PC          GitHub                          Intune
  ─────────────────────────────────────         ──────────────────────────      ────────────────
- printbrm -e -f school.printerExport  ──upload──▶  "inbox" release asset
+ printbrm -e -f schoolname.printerExport  ──upload──▶  exports/ folder (site) or
+                                                    "inbox" release (CLI, >100 MB)
                                                     │
                                                     ▼  build.yml
                                                  ALL exports bundled into one

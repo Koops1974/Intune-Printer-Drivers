@@ -24,7 +24,7 @@ On a reference Windows 10/11 PC (admin):
    ```
    Note: `-e` = **export**; `-b` = **import**, which is what `Install.ps1` runs on every managed PC.
    The standard in-box ports still referenced by the export are no-ops on import.
-3. Upload it via the website, or:
+3. Upload it via the website (committed to `exports/`), or for large files attach it to the `inbox` release:
    ```powershell
    gh release upload inbox C:\temp\schoolname.printerExport --clobber
    ```

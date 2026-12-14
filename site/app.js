@@ -55,14 +55,23 @@ async function loadRelease() {
   }
 }
 
+async function fileToBase64(file) {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < buf.length; i += chunk)
+    bin += String.fromCharCode.apply(null, buf.subarray(i, i + chunk));
+  return btoa(bin);
+}
+
 async function upload() {
   const pat = $("pat").value.trim();
   const file = $("file").files[0];
   if (!pat || !file) return setStatus("Enter a token and choose a .printerExport file.", false);
   if (!file.name.toLowerCase().endsWith(".printerexport"))
     return setStatus("File must be a .printerExport created by PrintBrm.", false);
-  if (file.size > 2 * 1024 ** 3)
-    return setStatus("File exceeds the 2 GB GitHub release asset limit.", false);
+  if (file.size > 95 * 1024 * 1024)
+    return setStatus("File exceeds the 100 MB browser limit - upload via CLI: gh release upload inbox " + file.name, false);
 
   $("upload-btn").disabled = true;
   const headers = {
@@ -76,29 +85,21 @@ async function upload() {
     setStatus("Checking token access…");
     await gh(API, { headers });
 
-    setStatus("Uploading export to the inbox release…");
-    let rel;
-    const existing = await fetch(`${API}/releases/tags/inbox`, { headers });
-    if (existing.ok) {
-      rel = await existing.json();
-    } else {
-      rel = await gh(`${API}/releases`, {
-        method: "POST",
-        headers: jsonHeaders,
-        body: JSON.stringify({ tag_name: "inbox", name: "Driver Export Inbox", draft: false }),
-      });
-    }
-
-    const old = (rel.assets || []).find((a) => a.name === file.name);
-    if (old) await gh(`${API}/releases/assets/${old.id}`, { method: "DELETE", headers });
-
-    const upUrl = rel.upload_url.replace("{?name,label}", `?name=${encodeURIComponent(file.name)}`);
-    const up = await fetch(upUrl, {
-      method: "POST",
-      headers: { ...headers, "Content-Type": "application/octet-stream" },
-      body: file,
+    setStatus("Committing export to the repo…");
+    const path = `exports/${encodeURIComponent(file.name)}`;
+    let sha;
+    const cur = await fetch(`${API}/contents/${path}`, { headers });
+    if (cur.ok) sha = (await cur.json()).sha;
+    await gh(`${API}/contents/${path}`, {
+      method: "PUT",
+      headers: jsonHeaders,
+      body: JSON.stringify({
+        message: `Add driver export ${file.name}`,
+        content: await fileToBase64(file),
+        branch: "main",
+        sha,
+      }),
     });
-    if (!up.ok) throw new Error(`Asset upload failed (${up.status}): ${(await up.text()).slice(0, 200)}`);
 
     setStatus("Triggering package rebuild…");
     await gh(`${API}/actions/workflows/build.yml/dispatches`, {

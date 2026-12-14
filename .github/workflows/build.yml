@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'src/**'
+      - 'exports/**'
       - 'scripts/**'
       - 'catalog/**'
       - '.github/workflows/build.yml'
@@ -29,6 +30,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           New-Item -Force -ItemType Directory inbox | Out-Null
+          Copy-Item exports/*.printerExport inbox/ -Force -ErrorAction SilentlyContinue
           gh release download inbox --dir inbox --clobber 2>&1 | Out-Null
           if ($LASTEXITCODE -ne 0) { Write-Host "No inbox assets yet - building from scratch" }
           exit 0

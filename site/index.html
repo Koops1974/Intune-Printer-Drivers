@@ -38,7 +38,7 @@ C:\Windows\System32\spool\tools\PrintBrm.exe -e -f C:\temp\schoolname.printerExp
         <strong>Recommended:</strong> run our helper first — it strips existing printers/ports so only <em>drivers</em> end up in the export:
       </p>
       <pre>iex (irm https://raw.githubusercontent.com/Koops1974/Intune-Printer-Drivers/main/scripts/Prepare-ReferencePC.ps1)</pre>
-      <p class="hint">Then upload the file here. It is sent straight to GitHub, a new package is built automatically, and (once configured) pushed to Intune.</p>
+      <p class="hint">Then upload the file here (up to ~100 MB). It is committed to the repo, a new package is built automatically, and (once configured) pushed to Intune. Larger files: <code>gh release upload inbox &lt;file&gt;</code>.</p>
 
       <div class="upload-form">
         <label>GitHub Personal Access Token <span class="small">(classic, scopes: <code>repo</code> + <code>workflow</code> — used only in your browser, never stored)</span>
