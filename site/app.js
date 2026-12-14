@@ -16,7 +16,7 @@ async function loadCatalog() {
     const catalog = await (await fetch(`${RAW}/catalog/drivers.json`)).json();
     const tbody = $("driver-table").querySelector("tbody");
     tbody.innerHTML = catalog.drivers
-      .map((d) => `<tr><td>${d.brand}</td><td>${d.driver}</td><td>${d.notes}</td></tr>`)
+      .map((d) => `<tr><td>${d.brand}</td><td>${d.driver}</td><td>${d.notes}</td><td class="${d.included ? 'ok' : 'missing'}">${d.included ? '✔ Yes' : '✘ Missing'}</td></tr>`)
       .join("");
   } catch (e) {
     $("driver-table").style.display = "none";
