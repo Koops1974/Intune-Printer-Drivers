@@ -50,7 +50,6 @@ jobs:
           $version = "{0}-{1}" -f $env:GITHUB_RUN_NUMBER, $env:GITHUB_SHA.Substring(0, 7)
           Copy-Item src/* staging/ -Recurse -Force
           Set-Content staging/Package/version.txt $version
-          (Get-Content staging/Detect.ps1) -replace '__VERSION__', $version | Set-Content staging/Detect.ps1
           Write-Host "Package version: $version"
 
       - name: Download IntuneWinAppUtil
