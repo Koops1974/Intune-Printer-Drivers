@@ -59,8 +59,10 @@ jobs:
       - name: Build .intunewin
         shell: pwsh
         run: |
-          ./IntuneWinAppUtil.exe -c staging -s staging/Install.ps1 -n SchoolPrintDrivers -o out -q
-          if (-not (Test-Path out/SchoolPrintDrivers.intunewin)) { throw "IntuneWinAppUtil did not produce a package" }
+          ./IntuneWinAppUtil.exe -c staging -s staging/Install.ps1 -o out -q
+          $pkg = Get-ChildItem out/*.intunewin -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $pkg) { throw "IntuneWinAppUtil did not produce a package" }
+          Rename-Item $pkg.FullName out/SchoolPrintDrivers.intunewin -Force
 
       - name: Publish package release
         shell: pwsh
